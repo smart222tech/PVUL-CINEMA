@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -22,6 +22,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
@@ -32,6 +36,7 @@ import androidx.compose.ui.unit.sp
 
 private val CinemaBackground = Color(0xFF090A10)
 private val CinemaSurface = Color(0xFF171923)
+private val CinemaFocused = Color(0xFF263B43)
 private val CinemaAccent = Color(0xFF62D6C7)
 
 class MainActivity : ComponentActivity() {
@@ -79,8 +84,11 @@ private fun CinemaHomeScreen() {
                 fontWeight = FontWeight.Bold
             )
             Spacer(Modifier.weight(1f))
-            Text("Startseite     Filme     Serien     Suche     Meine Liste",
-                color = Color(0xFFB8BBC8), fontSize = 13.sp)
+            Text(
+                text = "Startseite     Filme     Serien     Suche     Meine Liste",
+                color = Color(0xFFB8BBC8),
+                fontSize = 13.sp
+            )
         }
 
         Spacer(Modifier.height(38.dp))
@@ -98,12 +106,17 @@ private fun CinemaHomeScreen() {
         )
 
         Spacer(Modifier.height(34.dp))
-        rows.forEach { (title, items) ->
-            Text(title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+        rows.forEach { (title, categories) ->
+            Text(
+                title,
+                color = Color.White,
+                fontSize = 19.sp,
+                fontWeight = FontWeight.SemiBold
+            )
             Spacer(Modifier.height(12.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(items) { item ->
-                    CategoryTile(item)
+                items(categories) { category ->
+                    CategoryTile(category)
                 }
             }
             Spacer(Modifier.height(25.dp))
@@ -113,25 +126,26 @@ private fun CinemaHomeScreen() {
 
 @Composable
 private fun CategoryTile(label: String) {
-    varFocusedPlaceholder()
-    androidx.compose.runtime.key(label) {
-        Box(
-            modifier = Modifier
-                .width(190.dp)
-                .height(112.dp)
-                .background(CinemaSurface, RoundedCornerShape(12.dp))
-                .focusable(),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = label,
-                color = Color.White,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium
+    var isFocused by remember { mutableStateOf(false) }
+
+    Box(
+        modifier = Modifier
+            .width(190.dp)
+            .height(112.dp)
+            .background(
+                color = if (isFocused) CinemaFocused else CinemaSurface,
+                shape = RoundedCornerShape(12.dp)
             )
-        }
+            .onFocusChanged { isFocused = it.isFocused }
+            .clickable { /* Navigation is added with the catalog feature. */ }
+            .focusable(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            color = if (isFocused) CinemaAccent else Color.White,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Medium
+        )
     }
 }
-
-@Composable
-private fun varFocusedPlaceholder() = Unit
