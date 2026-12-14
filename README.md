@@ -1,48 +1,30 @@
 # PVUL CINEMA
 
-Native cinema discovery and playback application for Android TV, Google TV, Fire TV and Android mobile devices.
+Native Android TV / Google TV / Fire TV / Android cinema application.
 
-## Product direction
+## Native authorized web playback bridge
 
-PVUL CINEMA is a TV-first movie and series catalog with a unified player. The app separates metadata/catalog data from playback providers so authorized providers can be added independently.
+The app now includes a first native WebView-to-Media3 playback bridge for public, authorized providers:
+- ARD Mediathek
+- ZDF
+- ARTE
+- 3sat
+- phoenix
+- KiKA
+- media.ccc.de
+- Internet Archive
 
-## Current implementation
+The browser observes explicit HLS (.m3u8) and DASH (.mpd) manifest requests made by an allowlisted provider page, retains ordinary playback request headers (User-Agent, Referer, Origin), and offers playback in AndroidX Media3 ExoPlayer. Pop-up windows are disabled.
 
-- Native Kotlin Android application.
-- Jetpack Compose home-screen scaffold.
-- German-first UI labels.
-- Android TV launcher intent and optional touchscreen support.
-- D-pad focus styling for category tiles.
-- AndroidX Media3 dependencies included.
-- GitHub Actions workflow for debug APK builds.
-
-## Planned modules
-
-- Catalog and metadata repository.
-- Movie and series detail screens.
-- Search, favorites and watch history.
-- Provider registry and adapters for authorized sources.
-- Availability checks for supported provider APIs.
-- Media3 playback screen and resume position.
-- TV/mobile responsive navigation.
-
-## Technology
-
-- Kotlin and Jetpack Compose
-- AndroidX Media3 ExoPlayer
-- Room (planned)
-- TMDB metadata integration (planned; requires API key and license-compliant attribution)
+This is a constrained first implementation, not a clone of every Anant Play feature. It does not extract protected embeds, inspect hidden player endpoints, bypass Cloudflare, defeat authentication/paywalls, or circumvent DRM. Unsupported sites are deliberately rejected by the allowlist.
 
 ## Build
 
-Pushes to `main`, pull requests and manual workflow dispatch trigger the Android CI workflow.
+GitHub Actions builds a debug APK on pushes, pull requests, or manual dispatch. The artifact is named `PVUL-CINEMA-debug`.
 
-The workflow uploads `app/build/outputs/apk/debug/app-debug.apk` as the `PVUL-CINEMA-debug` artifact.
+## Current limitations
 
-## Legal and provider policy
-
-Provider adapters are intended only for services and content that are authorized for the intended use. The application will not bypass DRM, authentication, paywalls or access controls.
-
-## Status
-
-Initial project scaffold. The catalog, provider integrations, detail screens and playback flow are not implemented yet.
+- Demo catalog entries are not yet linked automatically to provider search results.
+- Stream detection requires the authorized provider page to request a direct HLS/DASH manifest visible to Android WebView.
+- Provider-specific subtitle, language, episode, and server selection are not yet implemented.
+- Device playback validation is still required on Android TV / Fire TV.

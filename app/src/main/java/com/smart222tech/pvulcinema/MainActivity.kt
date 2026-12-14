@@ -1,6 +1,8 @@
 package com.smart222tech.pvulcinema
 
 import android.os.Bundle
+import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -52,6 +54,7 @@ class MainActivity:ComponentActivity(){
 }
 
 @Composable private fun CinemaApp(){
+ val context = LocalContext.current
  var page by remember { mutableStateOf("Startseite") }
  var category by remember { mutableStateOf("Alle") }
  var selected by remember { mutableStateOf<Film?>(null) }
@@ -75,8 +78,11 @@ class MainActivity:ComponentActivity(){
     FocusButton(if(favorites.contains(film.title)) "✓ Auf Merkliste" else "+ Merkliste",Modifier.width(180.dp),false){
      favorites=if(favorites.contains(film.title)) favorites-film.title else favorites+film.title
     }
-    Text("Wiedergabe noch nicht verfügbar",color=Color.White,fontSize=17.sp,fontWeight=FontWeight.Bold)
-    Text("Dieser Titel ist ein Demo-Eintrag zur Prüfung von Navigation und Filmdetails. Es ist noch kein Videostream verknüpft. Online-Katalog und autorisierte Wiedergabequellen folgen in den nächsten Ausbaustufen.",color=Muted,fontSize=13.sp)
+    Text("Online-Wiedergabe",color=Color.White,fontSize=17.sp,fontWeight=FontWeight.Bold)
+    FocusButton("OFFIZIELLE ONLINE-QUELLEN ÖFFNEN",Modifier.width(310.dp),false){
+     context.startActivity(Intent(context, StreamBrowserActivity::class.java))
+    }
+    Text("Der native Web-Player erkennt direkte HLS/DASH-Streams auf freigegebenen öffentlichen Anbieterseiten. Demo-Titel sind noch nicht automatisch mit einem Stream verknüpft.",color=Muted,fontSize=13.sp)
    }
   } else when(page){
    "Suche" -> Column(Modifier.fillMaxSize().padding(28.dp)){
